@@ -1,0 +1,94 @@
+name: Ver no emulador
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/emulador.yml'
+permissions:
+  contents: write
+jobs:
+  telas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abrir o projeto
+        run: |
+          rm -rf HubTV
+          tr -d '\n' < HubTV.tar.xz.b64 | base64 -d | tar -xJ
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Montar o APK
+        working-directory: HubTV
+        run: gradle assembleDebug --no-daemon
+      - name: Ativar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Roteiro das fotos
+        run: |
+          cat > fotos.sh <<'EOF'
+          set -x
+          APK=HubTV/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p shots
+          shot() { adb exec-out screencap -p > "shots/$1.png"; }
+          key() { adb shell input keyevent "$1"; sleep "${2:-2}"; }
+          adb shell wm size 1920x1080
+          adb shell wm density 320
+          adb shell settings put system accelerometer_rotation 0
+          adb install -r -g "$APK"
+          adb shell cmd package set-home-activity com.hubtv.launcher/.MainActivity || true
+          adb shell am start -n com.hubtv.launcher/.MainActivity
+          sleep 15
+          adb shell screenrecord --time-limit 70 --size 1280x720 /sdcard/demo.mp4 &
+          REC=$!
+          sleep 2
+          shot 01-inicio
+          key KEYCODE_DPAD_RIGHT; shot 02-segundo-app
+          key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_RIGHT; shot 03-outro-app
+          key KEYCODE_DPAD_UP; shot 04-faixa-de-previas
+          key KEYCODE_DPAD_DOWN
+          for i in 1 2 3 4 5 6 7 8 9 10; do key KEYCODE_DPAD_LEFT 0.7; done
+          sleep 1; shot 05-configuracoes
+          key KEYCODE_DPAD_RIGHT; shot 06-loja
+          key KEYCODE_DPAD_RIGHT; shot 07-musica
+          key KEYCODE_DPAD_RIGHT; shot 08-botao-todos-os-apps
+          key KEYCODE_DPAD_CENTER 3; shot 09-todos-os-apps
+          key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_DOWN; shot 10-todos-os-apps-navegando
+          key KEYCODE_BACK 3; shot 11-voltou-ao-inicio
+          wait $REC || true
+          sleep 2
+          adb pull /sdcard/demo.mp4 shots/demo.mp4 || true
+          ls -la shots
+          EOF
+      - name: Rodar no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash fotos.sh
+      - name: Publicar as fotos no branch telas
+        if: always()
+        run: |
+          cd shots
+          git init -q
+          git checkout -q -b telas
+          git add .
+          git -c user.name="hubtv-bot" -c user.email="hubtv-bot@users.noreply.github.com" commit -qm "Telas do emulador"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" telas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: HubTV-telas
+          path: shots/
