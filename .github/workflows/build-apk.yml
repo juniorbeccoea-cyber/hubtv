@@ -7,10 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Abrir o zip
+      - name: Abrir o projeto
         run: |
-          unzip -q HubTV.zip
-          rm -rf "HubTV/app/src/main/res/{layout,values,drawable}"
+          rm -rf HubTV
+          tr -d '\n' < HubTV.tar.xz.b64 | base64 -d | tar -xJ
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
