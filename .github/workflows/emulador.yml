@@ -41,14 +41,11 @@ jobs:
           mkdir -p shots
           shot() { adb exec-out screencap -p > "shots/$1.png"; }
           key() { adb shell input keyevent "$1"; sleep "${2:-2}"; }
-          adb shell wm size 1920x1080
-          adb shell wm density 320
-          adb shell settings put system accelerometer_rotation 0
           adb install -r -g "$APK"
           adb shell cmd package set-home-activity com.hubtv.launcher/.MainActivity || true
           adb shell am start -n com.hubtv.launcher/.MainActivity
           sleep 15
-          adb shell screenrecord --time-limit 70 --size 1280x720 /sdcard/demo.mp4 &
+          adb shell screenrecord --time-limit 70 /sdcard/demo.mp4 &
           REC=$!
           sleep 2
           shot 01-inicio
@@ -75,6 +72,7 @@ jobs:
           api-level: 30
           arch: x86_64
           target: google_apis
+          profile: tv_1080p
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash fotos.sh
