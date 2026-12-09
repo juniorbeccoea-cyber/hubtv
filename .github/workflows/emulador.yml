@@ -45,22 +45,30 @@ jobs:
           adb shell cmd package set-home-activity com.hubtv.launcher/.MainActivity || true
           adb shell am start -n com.hubtv.launcher/.MainActivity
           sleep 15
-          adb shell screenrecord --time-limit 70 /sdcard/demo.mp4 &
+          adb shell screenrecord --time-limit 120 /sdcard/demo.mp4 &
           REC=$!
           sleep 2
           shot 01-inicio
-          key KEYCODE_DPAD_RIGHT; shot 02-segundo-app
-          key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_RIGHT; shot 03-outro-app
-          key KEYCODE_DPAD_UP; shot 04-faixa-de-previas
+          key KEYCODE_DPAD_DOWN; shot 02-recomendados
+          key KEYCODE_DPAD_DOWN; shot 03-fileira-de-apps
+          key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_RIGHT; shot 04-app-em-foco
+          key KEYCODE_DPAD_UP; shot 05-destaques-do-app
           key KEYCODE_DPAD_DOWN
-          for i in 1 2 3 4 5 6 7 8 9 10; do key KEYCODE_DPAD_LEFT 0.7; done
-          sleep 1; shot 05-configuracoes
-          key KEYCODE_DPAD_RIGHT; shot 06-loja
-          key KEYCODE_DPAD_RIGHT; shot 07-musica
-          key KEYCODE_DPAD_RIGHT; shot 08-botao-todos-os-apps
-          key KEYCODE_DPAD_CENTER 3; shot 09-todos-os-apps
-          key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_DOWN; shot 10-todos-os-apps-navegando
-          key KEYCODE_BACK 3; shot 11-voltou-ao-inicio
+          for i in 1 2 3 4 5 6 7 8; do key KEYCODE_DPAD_LEFT 0.6; done
+          sleep 1; shot 06-barra-lateral
+          key KEYCODE_DPAD_UP; shot 07-lateral-2
+          key KEYCODE_DPAD_UP; shot 08-lateral-3
+          key KEYCODE_DPAD_UP; shot 09-lateral-4
+          for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_DOWN 0.6; done
+          sleep 1; shot 10-configuracoes
+          key KEYCODE_BACK 2
+          key KEYCODE_DPAD_RIGHT; shot 11-aba-ao-vivo
+          key KEYCODE_DPAD_RIGHT; shot 12-aba-apps
+          key KEYCODE_DPAD_CENTER 3; shot 13-todos-os-apps
+          key KEYCODE_BACK 2
+          key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_CENTER 8
+          key KEYCODE_HOME 4; shot 14-com-recentes
+          key KEYCODE_DPAD_DOWN; shot 15-recentes-em-foco
           wait $REC || true
           sleep 2
           adb pull /sdcard/demo.mp4 shots/demo.mp4 || true
