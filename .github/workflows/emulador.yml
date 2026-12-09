@@ -42,33 +42,28 @@ jobs:
           shot() { adb exec-out screencap -p > "shots/$1.png"; }
           key() { adb shell input keyevent "$1"; sleep "${2:-2}"; }
           adb install -r -g "$APK"
+          adb shell cmd notification allow_listener com.hubtv.launcher/com.hubtv.launcher.MediaListener || true
           adb shell cmd package set-home-activity com.hubtv.launcher/.MainActivity || true
           adb shell am start -n com.hubtv.launcher/.MainActivity
           sleep 15
-          adb shell screenrecord --time-limit 120 /sdcard/demo.mp4 &
+          adb shell screenrecord --time-limit 170 /sdcard/demo.mp4 &
           REC=$!
           sleep 2
           shot 01-inicio
           key KEYCODE_DPAD_DOWN; shot 02-recomendados
           key KEYCODE_DPAD_DOWN; shot 03-fileira-de-apps
-          key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_RIGHT; shot 04-app-em-foco
-          key KEYCODE_DPAD_UP; shot 05-destaques-do-app
-          key KEYCODE_DPAD_DOWN
+          key KEYCODE_DPAD_RIGHT; shot 04-app-2
+          key KEYCODE_DPAD_RIGHT; shot 05-app-3
+          adb shell am start -a android.intent.action.VIEW -d "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" -p com.android.chrome
+          sleep 10; shot 06-chrome-1
+          key KEYCODE_DPAD_CENTER 5; shot 07-chrome-2
+          key KEYCODE_DPAD_CENTER 8; shot 08-chrome-3
+          key KEYCODE_HOME 5; shot 09-inicio-com-musica
+          key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_DOWN
+          for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_RIGHT 2.5; shot "1${i}-apps-$i"; done
+          key KEYCODE_DPAD_UP; key KEYCODE_DPAD_UP; key KEYCODE_DPAD_UP; shot 20-controles-do-widget
           for i in 1 2 3 4 5 6 7 8; do key KEYCODE_DPAD_LEFT 0.6; done
-          sleep 1; shot 06-barra-lateral
-          key KEYCODE_DPAD_UP; shot 07-lateral-2
-          key KEYCODE_DPAD_UP; shot 08-lateral-3
-          key KEYCODE_DPAD_UP; shot 09-lateral-4
-          for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_DOWN 0.6; done
-          sleep 1; shot 10-configuracoes
-          key KEYCODE_BACK 2
-          key KEYCODE_DPAD_RIGHT; shot 11-aba-ao-vivo
-          key KEYCODE_DPAD_RIGHT; shot 12-aba-apps
-          key KEYCODE_DPAD_CENTER 3; shot 13-todos-os-apps
-          key KEYCODE_BACK 2
-          key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_CENTER 8
-          key KEYCODE_HOME 4; shot 14-com-recentes
-          key KEYCODE_DPAD_DOWN; shot 15-recentes-em-foco
+          key KEYCODE_DPAD_UP; key KEYCODE_DPAD_UP; shot 21-lateral-musica
           wait $REC || true
           sleep 2
           adb pull /sdcard/demo.mp4 shots/demo.mp4 || true
