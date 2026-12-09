@@ -8,12 +8,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Abrir o zip
-        run: unzip -q HubTV.zip
+        run: |
+          unzip -q HubTV.zip
+          rm -rf "HubTV/app/src/main/res/{layout,values,drawable}"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
